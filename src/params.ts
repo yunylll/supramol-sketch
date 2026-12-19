@@ -141,27 +141,18 @@ type Overrides = {
   [K in keyof Figure]?: Figure[K] extends object ? Partial<Figure[K]> : Figure[K];
 };
 
-export const PRESETS: Record<string, { label: string; set: Overrides }> = {
-  'rotaxane-3': { label: '[3]轮烷（同手性 MM）', set: {} },
-  'rotaxane-2': {
-    label: '[2]轮烷（双联环，待剪切）',
-    set: { rotaxane: { ringCount: 1, ringLength: 2.85, cutLine: true } },
-  },
-  'rotaxane-mixed': { label: '[3]轮烷（M/P 交替）', set: { rotaxane: { chirality: 'alternate' } } },
-  'cop-rigid': { label: '刚性 COP', set: { template: 'cop', view: COP_VIEW } },
-  'cop-flexible': {
-    label: '柔性 COP',
-    set: { template: 'cop', cop: { linker: 'flexible', waviness: 0.22 }, view: COP_VIEW },
-  },
-  'cop-hexagon': {
-    label: '刚性 COP（六边形，扭转）',
-    set: { template: 'cop', cop: { plate: 'hexagon', plateWidth: 1, twist: 24 }, view: COP_VIEW },
-  },
-  'cop-precursor': {
-    label: 'COP 前体（醛基大环）',
-    set: { template: 'cop', cop: { linker: 'precursor' }, view: COP_VIEW },
-  },
-};
+export const PRESETS = {
+  'rotaxane-3': {},
+  'rotaxane-2': { rotaxane: { ringCount: 1, ringLength: 2.85, cutLine: true } },
+  'rotaxane-mixed': { rotaxane: { chirality: 'alternate' } },
+  'cop-rigid': { template: 'cop', view: COP_VIEW },
+  'cop-flexible': { template: 'cop', cop: { linker: 'flexible', waviness: 0.22 }, view: COP_VIEW },
+  'cop-hexagon': { template: 'cop', cop: { plate: 'hexagon', plateWidth: 1, twist: 24 }, view: COP_VIEW },
+  'cop-precursor': { template: 'cop', cop: { linker: 'precursor' }, view: COP_VIEW },
+} satisfies Record<string, Overrides>;
+
+export type PresetName = keyof typeof PRESETS;
+export const isPreset = (name: string): name is PresetName => Object.hasOwn(PRESETS, name);
 
 /** 用 source 中合法的值覆盖默认值；忽略未知字段和类型错误的值，越界的数值收回到范围内。 */
 function merge<T extends object>(base: T, source: unknown): T {

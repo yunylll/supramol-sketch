@@ -1,5 +1,6 @@
 import GUI from 'lil-gui';
-import { figureFrom, PRESETS, RANGES, type Figure } from './params';
+import { language, LANGUAGES, setLanguage, t, type Language } from './i18n';
+import { figureFrom, isPreset, PRESETS, RANGES, type Figure, type PresetName } from './params';
 import { Stage } from './stage';
 import { buildFigure } from './templates';
 
@@ -19,7 +20,7 @@ function load(next: Figure, preset = '') {
   rebuild();
 }
 
-const loadPreset = (key: string) => load(figureFrom(PRESETS[key].set), key);
+const loadPreset = (key: PresetName) => load(figureFrom(PRESETS[key]), key);
 
 function rebuild() {
   stage.setShadow(figure.style.shadow);
@@ -34,15 +35,14 @@ function describe() {
   let warning = '';
   if (figure.template === 'rotaxane') {
     const p = figure.rotaxane;
-    text = `[${p.ringCount + 1}]轮烷`;
-    if (p.ringInner > p.ringOuter - 0.08) warning = '环内径过大，已按最薄的环壁绘制';
-    else if (p.axleRadius >= p.ringInner) warning = '轴比环的内孔粗，穿不过去';
-    else if (p.stopperRadius <= p.ringInner) warning = '封端球比环的内孔小，环会滑脱';
+    text = t.rotaxaneName(p.ringCount + 1);
+    if (p.ringInner > p.ringOuter - 0.08) warning = t.warnRingInner;
+    else if (p.axleRadius >= p.ringInner) warning = t.warnAxle;
+    else if (p.stopperRadius <= p.ringInner) warning = t.warnStopper;
   } else {
     const p = figure.cop;
-    const name = { rigid: '刚性 COP', flexible: '柔性 COP', precursor: '醛基大环前体' }[p.linker];
-    text = `${name}，${p.sides} 重对称`;
-    if (p.linker === 'rigid' && p.plateLength > p.cavityLength - 0.8) warning = '两环距离太短，连接片已自动缩短';
+    text = t.copStatus(t.copNames[p.linker], p.sides);
+    if (p.linker === 'rigid' && p.plateLength > p.cavityLength - 0.8) warning = t.warnPlate;
   }
   statusLine.textContent = warning || text;
   statusLine.classList.toggle('warn', warning !== '');
@@ -52,92 +52,100 @@ function buildGui() {
   gui?.destroy();
   gui = new GUI({ container: panel, title: 'supramol-sketch' });
   gui
-    .add(output, 'preset', { 自定义: '', ...Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [v.label, k])) })
-    .name('预设')
-    .onChange((key: string) => key && loadPreset(key));
+    .add({ language }, 'language', LANGUAGES)
+    .name('Language')
+    .onChange((next: Language) => {
+      setLanguage(next);
+      buildGui();
+      describe();
+    });
+  gui
+    .add(output, 'preset', { [t.custom]: '', ...Object.fromEntries(Object.entries(t.presets).map(([k, v]) => [v, k])) })
+    .name(t.preset)
+    .onChange((key: string) => isPreset(key) && loadPreset(key));
 
   const slider = <T extends object>(folder: GUI, target: T, key: keyof T & string, name: string) =>
     folder.add(target, key, ...RANGES[key]).name(name).onChange(rebuild);
 
   if (figure.template === 'rotaxane') {
     const p = figure.rotaxane;
-    const rings = gui.addFolder('大环');
-    slider(rings, p, 'ringCount', '数量');
-    rings.add(p, 'chirality', { '全部 M': 'M', '全部 P': 'P', 'M/P 交替': 'alternate' }).name('手性').onChange(rebuild);
-    slider(rings, p, 'ringLength', '长度');
-    slider(rings, p, 'ringOuter', '外径');
-    slider(rings, p, 'ringInner', '内径');
-    slider(rings, p, 'gap', '间距');
-    rings.add(p, 'cutLine').name('剪切虚线').onChange(rebuild);
-    const axle = gui.addFolder('轴与封端');
-    slider(axle, p, 'axleRadius', '轴粗细');
-    slider(axle, p, 'axleMargin', '两端余量');
-    slider(axle, p, 'stopperRadius', '封端球大小');
+    const rings = gui.addFolder(t.rings);
+    slider(rings, p, 'ringCount', t.ringCount);
+    rings.add(p, 'chirality', { [t.allM]: 'M', [t.allP]: 'P', [t.alternate]: 'alternate' }).name(t.chirality).onChange(rebuild);
+    slider(rings, p, 'ringLength', t.ringLength);
+    slider(rings, p, 'ringOuter', t.ringOuter);
+    slider(rings, p, 'ringInner', t.ringInner);
+    slider(rings, p, 'gap', t.gap);
+    rings.add(p, 'cutLine').name(t.cutLine).onChange(rebuild);
+    const axle = gui.addFolder(t.axleAndStoppers);
+    slider(axle, p, 'axleRadius', t.axleRadius);
+    slider(axle, p, 'axleMargin', t.axleMargin);
+    slider(axle, p, 'stopperRadius', t.stopperRadius);
   } else {
     const p = figure.cop;
-    const pillars = gui.addFolder('棱柱环');
-    slider(pillars, p, 'sides', '边数');
-    slider(pillars, p, 'pillarRadius', '半径');
-    slider(pillars, p, 'pillarWall', '壁厚');
-    slider(pillars, p, 'pillarHeight', '高度');
-    slider(pillars, p, 'cavityLength', '两环距离');
-    const linkers = gui.addFolder('连接臂');
+    const pillars = gui.addFolder(t.pillars);
+    slider(pillars, p, 'sides', t.sides);
+    slider(pillars, p, 'pillarRadius', t.pillarRadius);
+    slider(pillars, p, 'pillarWall', t.pillarWall);
+    slider(pillars, p, 'pillarHeight', t.pillarHeight);
+    slider(pillars, p, 'cavityLength', t.cavityLength);
+    const linkers = gui.addFolder(t.linkers);
     linkers
-      .add(p, 'linker', { 刚性: 'rigid', 柔性: 'flexible', '未连接（前体）': 'precursor' })
-      .name('类型')
+      .add(p, 'linker', { [t.rigid]: 'rigid', [t.flexible]: 'flexible', [t.precursor]: 'precursor' })
+      .name(t.linkerType)
       .onChange(() => {
         buildGui();
         rebuild();
       });
     if (p.linker === 'rigid') {
-      linkers.add(p, 'plate', { 长方形: 'box', 六边形: 'hexagon' }).name('连接片').onChange(rebuild);
-      slider(linkers, p, 'plateLength', '连接片长');
-      slider(linkers, p, 'plateWidth', '连接片宽');
+      linkers.add(p, 'plate', { [t.box]: 'box', [t.hexagon]: 'hexagon' }).name(t.plate).onChange(rebuild);
+      slider(linkers, p, 'plateLength', t.plateLength);
+      slider(linkers, p, 'plateWidth', t.plateWidth);
     }
-    slider(linkers, p, 'twist', '扭转角');
-    slider(linkers, p, 'waviness', '弯曲程度');
-    slider(linkers, p, 'linkerRadius', '粗细');
-    slider(linkers, p, 'nodeRadius', '节点大小');
+    slider(linkers, p, 'twist', t.twist);
+    slider(linkers, p, 'waviness', t.waviness);
+    slider(linkers, p, 'linkerRadius', t.linkerRadius);
+    slider(linkers, p, 'nodeRadius', t.nodeRadius);
   }
 
   const s = figure.style;
-  const style = gui.addFolder('颜色与质感');
+  const style = gui.addFolder(t.style);
   const color = (key: keyof Figure['style'], name: string) => style.addColor(s, key).name(name).onChange(rebuild);
   if (figure.template === 'rotaxane') {
-    color('ringM', 'M 环');
-    color('ringP', 'P 环');
-    color('axle', '轴');
-    color('stopper', '封端球');
+    color('ringM', t.colorRingM);
+    color('ringP', t.colorRingP);
+    color('axle', t.colorAxle);
+    color('stopper', t.colorStopper);
   } else {
-    color('pillar', '棱柱环');
-    color('linker', '连接臂');
-    if (figure.cop.linker === 'precursor') color('aldehyde', '醛基');
-    else color('node', '亚胺节点');
+    color('pillar', t.colorPillar);
+    color('linker', t.colorLinker);
+    if (figure.cop.linker === 'precursor') color('aldehyde', t.colorAldehyde);
+    else color('node', t.colorNode);
   }
-  slider(style, s, 'roughness', '粗糙度');
-  slider(style, s, 'shadow', '阴影');
+  slider(style, s, 'roughness', t.roughness);
+  slider(style, s, 'shadow', t.shadow);
 
-  const view = gui.addFolder('视角');
+  const view = gui.addFolder(t.view);
   view
-    .add(figure.view, 'projection', { 平行投影: 'orthographic', 透视: 'perspective' })
-    .name('投影')
+    .add(figure.view, 'projection', { [t.orthographic]: 'orthographic', [t.perspective]: 'perspective' })
+    .name(t.projection)
     .onChange(() => {
       stage.setView(figure.view);
       stage.frame();
     });
-  view.add({ fit: () => stage.frame() }, 'fit').name('居中并适应画面');
+  view.add({ fit: () => stage.frame() }, 'fit').name(t.fit);
 
-  const file = gui.addFolder('导出与保存');
-  file.add(output, 'longSide', { '2000 px': 2000, '4200 px': 4200 }).name('图片长边');
-  file.add({ png: savePng }, 'png').name('导出透明 PNG');
-  file.add({ save: saveJson }, 'save').name('保存参数 JSON');
-  file.add({ open: openJson }, 'open').name('打开参数 JSON');
+  const file = gui.addFolder(t.file);
+  file.add(output, 'longSide', { '2000 px': 2000, '4200 px': 4200 }).name(t.longSide);
+  file.add({ png: savePng }, 'png').name(t.exportPng);
+  file.add({ save: saveJson }, 'save').name(t.saveJson);
+  file.add({ open: openJson }, 'open').name(t.openJson);
 }
 
 async function savePng() {
   const blob = await stage.exportPng(output.longSide);
   if (blob) download(blob, `${figure.template}.png`);
-  else report('导出失败：画面里没有内容，或图片超出了显卡的限制');
+  else report(t.exportFailed);
 }
 
 function saveJson() {
@@ -155,7 +163,7 @@ function openJson() {
     try {
       data = JSON.parse(await file.text());
     } catch {
-      report('打开失败：这不是有效的 JSON 文件');
+      report(t.openFailed);
       return;
     }
     load(figureFrom(data));
@@ -179,7 +187,7 @@ function download(blob: Blob, name: string) {
 // 可以用 #cop-rigid 这样的网址直接打开某个预设
 const fromHash = () => {
   const key = location.hash.slice(1);
-  loadPreset(Object.hasOwn(PRESETS, key) ? key : 'rotaxane-3');
+  loadPreset(isPreset(key) ? key : 'rotaxane-3');
 };
 addEventListener('hashchange', fromHash);
 fromHash();

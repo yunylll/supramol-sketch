@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
 Draw 3D cartoon schematics of supramolecular structures (rotaxanes and covalent organic pillars, COPs) in the browser by adjusting parameters, without needing Blender.
 
-**Try it online**: <https://yunylll.github.io/supramol-sketch/> (interface in Chinese)
+**Try it online**: <https://yunylll.github.io/supramol-sketch/?lang=en>
 
 > Early prototype.
 
@@ -49,18 +49,7 @@ Append `#<preset-name>` (for example `#cop-rigid`) to the URL to open a preset d
 
 ## Interface
 
-The application interface (parameter panel and bottom-left status messages) is currently in Chinese only. The table below maps the main panel labels from `src/main.ts`:
-
-| Panel label | Meaning |
-|---|---|
-| `预设` | Preset (`自定义` = custom) |
-| `大环` | Macrocycles: `数量` (count), `手性` (chirality: `全部 M` / `全部 P` / `M/P 交替`), `长度` (length), `外径` (outer radius), `内径` (inner radius), `间距` (gap), `剪切虚线` (dashed cut line) |
-| `轴与封端` | Axle & stoppers: `轴粗细` (axle radius), `两端余量` (end margin), `封端球大小` (stopper size) |
-| `棱柱环` | Pillar rings: `边数` (sides), `半径` (radius), `壁厚` (wall thickness), `高度` (height), `两环距离` (distance between rings) |
-| `连接臂` | Linkers: `类型` (`刚性` rigid / `柔性` flexible / `未连接（前体）` precursor), `连接片` (`长方形` rectangle / `六边形` hexagon), `连接片长` / `连接片宽` (plate length / width), `扭转角` (twist angle), `弯曲程度` (waviness), `粗细` (thickness), `节点大小` (node size) |
-| `颜色与质感` | Color & material: `M 环` / `P 环` (M / P ring), `轴` (axle), `封端球` (stopper), `棱柱环` (pillar ring), `连接臂` (linker), `亚胺节点` (imine node), `醛基` (aldehyde), `粗糙度` (roughness), `阴影` (shadow) |
-| `视角` | View: `投影` (`平行投影` orthographic / `透视` perspective), `居中并适应画面` (center and fit to view) |
-| `导出与保存` | Export & save: `图片长边` (image long side), `导出透明 PNG` (export transparent PNG), `保存参数 JSON` (save parameters JSON), `打开参数 JSON` (open parameters JSON) |
+The interface is available in English, Simplified Chinese and Japanese. It follows your browser's language on the first visit; use the `Language` menu at the top of the panel to switch, and your choice is remembered. To link to a specific language, add `?lang=en`, `?lang=zh` or `?lang=ja` to the URL, before any preset name (for example `?lang=en#cop-rigid`).
 
 ## Code Structure
 
@@ -70,9 +59,10 @@ The application interface (parameter panel and bottom-left status messages) is c
 | `src/parts.ts` | Geometry of basic building blocks |
 | `src/templates.ts` | Assembly of parts into rotaxanes and COPs |
 | `src/stage.ts` | Lighting, camera, interaction, and PNG export |
+| `src/i18n.ts` | Interface text in the three languages |
 | `src/main.ts` | Parameter panel, status display, and file save/load |
 
-To add a new structure: define its parameters (and ranges, defaults, presets) in `src/params.ts`, write an assembly function in `src/templates.ts`, and add the corresponding controls and status text in `src/main.ts`.
+To add a new structure: define its parameters (and ranges, defaults, presets) in `src/params.ts`, write an assembly function in `src/templates.ts`, add the corresponding controls and status display in `src/main.ts`, and put their text in all three languages in `src/i18n.ts`.
 
 ## Scope and Roadmap
 

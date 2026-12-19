@@ -4,7 +4,7 @@
 
 在浏览器里绘制超分子 3D 卡通示意图（轮烷、共价有机柱 COP），调参数即可出图，不需要会 Blender。
 
-**在线试用**：<https://yunylll.github.io/supramol-sketch/>
+**在线试用**：<https://yunylll.github.io/supramol-sketch/?lang=zh>
 
 > 早期原型。
 
@@ -49,7 +49,7 @@ pnpm preview  # 本地预览 dist/ 的构建结果
 
 ## 界面
 
-目前应用界面（参数面板与左下角状态提示）仅提供中文。
+界面支持英文、简体中文和日文。首次打开时跟随浏览器语言，可在面板顶部的 `Language` 菜单切换，选择会被记住。想分享指定语言的链接，在网址后加 `?lang=en`、`?lang=zh` 或 `?lang=ja`，放在预设名之前（如 `?lang=zh#cop-rigid`）。
 
 ## 代码结构
 
@@ -59,9 +59,10 @@ pnpm preview  # 本地预览 dist/ 的构建结果
 | `src/parts.ts` | 基础零件的几何形状 |
 | `src/templates.ts` | 用零件拼出轮烷和 COP |
 | `src/stage.ts` | 灯光、相机、交互和导出 |
+| `src/i18n.ts` | 三种语言的界面文字 |
 | `src/main.ts` | 参数面板、状态提示和文件存取 |
 
-加一个新结构：在 `src/params.ts` 加参数（及取值范围、默认值和预设），在 `src/templates.ts` 写拼装函数，再到 `src/main.ts` 加对应的面板和状态描述。
+加一个新结构：在 `src/params.ts` 加参数（及取值范围、默认值和预设），在 `src/templates.ts` 写拼装函数，再到 `src/main.ts` 加对应的面板和状态描述，界面文字写在 `src/i18n.ts`（三种语言都要有）。
 
 ## 定位与下一步
 
