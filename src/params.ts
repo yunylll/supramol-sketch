@@ -169,7 +169,8 @@ function merge<T extends object>(base: T, source: unknown): T {
     } else if (typeof fallback === 'boolean' && typeof value === 'boolean') {
       out[key] = value;
     } else if (typeof fallback === 'string' && typeof value === 'string') {
-      const valid = CHOICES[key] ? CHOICES[key].includes(value) : /^#[0-9a-f]{6}$/i.test(value);
+      // 按默认值区分颜色和选项：style.linker 与 cop.linker 同名，不能只看字段名
+      const valid = fallback.startsWith('#') ? /^#[0-9a-f]{6}$/i.test(value) : CHOICES[key].includes(value);
       if (valid) out[key] = value;
     }
   }
