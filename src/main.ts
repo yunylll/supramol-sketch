@@ -4,12 +4,14 @@ import { figureFrom, isPreset, parseFigure, PRESETS, RANGES, type Figure, type P
 import { Stage } from './stage';
 import { buildFigure, helicity } from './templates';
 
-const stage = new Stage(document.querySelector<HTMLCanvasElement>('#canvas')!);
+const stage = new Stage(document.querySelector<HTMLCanvasElement>('#canvas')!, () => showView());
 const statusLine = document.querySelector<HTMLElement>('#status')!;
 const panel = document.querySelector<HTMLElement>('#panel')!;
 
 let figure: Figure;
 let gui: GUI | null = null;
+/** 用鼠标改变画面后，更新面板上的角度和预设。 */
+let showView = () => {};
 const output = { preset: '', longSide: 4200 };
 
 function load(next: Figure, preset = '') {
@@ -66,10 +68,12 @@ function buildGui() {
     .onChange((key: string) => isPreset(key) && loadPreset(key));
   // 改过参数就不再是原来的预设；菜单回到“自定义”后，也能重新选它来还原
   const parameters: object[] = [figure.rotaxane, figure.cop, figure.style, figure.view];
-  gui.onChange(({ object }) => {
-    if (!parameters.includes(object)) return;
+  const markCustom = () => {
     output.preset = '';
     preset.updateDisplay();
+  };
+  gui.onChange(({ object }) => {
+    if (parameters.includes(object)) markCustom();
   });
 
   const slider = <T extends object>(folder: GUI, target: T, key: keyof T & string, name: string) =>
@@ -141,7 +145,14 @@ function buildGui() {
       stage.setView(figure.view);
       stage.frame();
     });
-  view.add({ fit: () => stage.frame() }, 'fit').name(t.fit);
+  const angles = (['azimuth', 'elevation'] as const).map((key) =>
+    view.add(figure.view, key, ...RANGES[key]).decimals(1).name(t[key]).onChange(() => stage.frame()),
+  );
+  showView = () => {
+    markCustom();
+    angles.forEach((angle) => angle.updateDisplay());
+  };
+  view.add({ fit: () => stage.fit() }, 'fit').name(t.fit);
 
   const file = gui.addFolder(t.file);
   file.add(output, 'longSide', { '2000 px': 2000, '4200 px': 4200 }).name(t.longSide);

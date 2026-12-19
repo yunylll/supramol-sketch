@@ -32,9 +32,9 @@ pnpm test     # run the tests
 - **Two templates**: `[n]`rotaxanes (1 to 6 macrocycles, i.e. `[2]`–`[7]`rotaxanes); rigid, flexible, and unconnected (aldehyde precursor) COPs with 3- to 8-fold symmetry.
 - **Parametric controls**: ring count, symmetry (sides), dimensions, spacing, chirality colors and dashed cut line, linker plate shape, linker waviness and twist, colors, roughness, shadow intensity, and orthographic or perspective projection.
 - **PNG export**: transparent-background PNG cropped automatically to the rendered content (long side `2000 px` or `4200 px`).
-- **JSON save/load**: save all parameters (including camera angle and projection) to JSON and reopen later to keep editing.
+- **JSON save/load**: save all parameters (including camera angle, projection, zoom and pan) to JSON and reopen later to keep editing. The composition stays the same in a window of a different size.
 
-Drag with the left mouse button to rotate, scroll to zoom, and drag with the right mouse button to pan. PNG export captures the current viewport, so anything moved outside the canvas is cropped. Changing a parameter automatically re-centers and fits the model in view while keeping the viewing angle.
+Drag with the left mouse button to rotate, scroll to zoom, and drag with the right mouse button to pan. PNG export captures the current viewport, so anything moved outside the canvas is cropped. To give several figures the same viewing angle, type the angles under `View`. Changing a parameter keeps your angle, zoom and pan; click `Center and fit to view` to show the whole model again.
 
 ## Presets
 
@@ -63,7 +63,8 @@ The interface is available in English, Simplified Chinese and Japanese. It follo
 | `src/params.ts` | Parameter definitions, ranges, defaults, and presets |
 | `src/parts.ts` | Geometry of basic building blocks |
 | `src/templates.ts` | Assembly of parts into rotaxanes and COPs |
-| `src/stage.ts` | Lighting, camera, interaction, and PNG export |
+| `src/framing.ts` | Conversion between the view parameters and the camera |
+| `src/stage.ts` | Lighting, interaction, and PNG export |
 | `src/i18n.ts` | Interface text in the three languages |
 | `src/main.ts` | Parameter panel, status display, and file save/load |
 | `docs/promo.html` | Layout of the banner, posters and thumbnails in `docs/images/`, drawn with the code in `src/` |

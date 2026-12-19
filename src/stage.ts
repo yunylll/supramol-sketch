@@ -1,20 +1,22 @@
 // 舞台：灯光、相机、交互和导出。画面只在变化时重绘。
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { ViewParams } from './params';
-
-const FOV = 24;
+import { applyView, createCamera, readView, type Camera } from './framing';
+import { RANGES, type ViewParams } from './params';
 
 export class Stage {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private key = new THREE.DirectionalLight('#ffffff', 2.1);
-  private camera: THREE.OrthographicCamera | THREE.PerspectiveCamera = new THREE.OrthographicCamera();
+  private camera: Camera = createCamera('orthographic');
   private controls: OrbitControls;
   private model: THREE.Group | null = null;
+  private box = new THREE.Box3();
   private view: ViewParams | null = null;
+  private framing = false;
 
-  constructor(private canvas: HTMLCanvasElement) {
+  /** onViewChange 在用户用鼠标转动、缩放或平移后调用。 */
+  constructor(private canvas: HTMLCanvasElement, onViewChange = () => {}) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setClearColor(0xffffff, 0);
     this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -30,8 +32,11 @@ export class Stage {
     this.scene.add(this.key, this.key.target);
 
     this.controls = new OrbitControls(this.camera, canvas);
+    [this.controls.minZoom, this.controls.maxZoom] = RANGES.zoom;
     this.controls.addEventListener('change', () => {
-      this.syncView();
+      if (this.framing || !this.view) return;
+      readView(this.camera, this.controls.target, this.view, this.box);
+      onViewChange();
       this.render();
     });
     new ResizeObserver(() => this.frame()).observe(canvas.parentElement!);
@@ -49,13 +54,13 @@ export class Stage {
     }
     this.model = model;
     this.scene.add(model);
+    this.box.setFromObject(model);
   }
 
-  /** 采用 view 描述的视角；之后用户转动画面时会写回同一个对象。 */
+  /** 采用 view 描述的视角和构图；之后用户用鼠标改动时会写回同一个对象。 */
   setView(view: ViewParams) {
     this.view = view;
-    this.camera =
-      view.projection === 'perspective' ? new THREE.PerspectiveCamera(FOV) : new THREE.OrthographicCamera();
+    this.camera = createCamera(view.projection);
     this.controls.object = this.camera;
   }
 
@@ -63,54 +68,20 @@ export class Stage {
     this.key.shadow.intensity = intensity;
   }
 
-  /** 保持视角方向，把模型完整放进画面。 */
+  /** 取消缩放和平移，保持视角方向，把模型完整放进画面。 */
+  fit() {
+    if (this.view) Object.assign(this.view, { zoom: 1, distance: 1, panX: 0, panY: 0, panZ: 0 });
+    this.frame();
+  }
+
+  /** 按 view 重新取景；模型、窗口大小或 view 改变后调用。 */
   frame() {
     const { clientWidth: width, clientHeight: height } = this.canvas.parentElement!;
     if (!this.model || !this.view || !width || !height) return;
-    const aspect = width / height;
-    const box = new THREE.Box3().setFromObject(this.model);
-    const center = box.getCenter(new THREE.Vector3());
-    const size = box.getSize(new THREE.Vector3()).length();
-
-    const azimuth = THREE.MathUtils.degToRad(this.view.azimuth);
-    const elevation = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(this.view.elevation, -89.9, 89.9));
-    const direction = new THREE.Vector3(
-      Math.sin(azimuth) * Math.cos(elevation),
-      Math.sin(elevation),
-      Math.cos(azimuth) * Math.cos(elevation),
-    );
-    const right = new THREE.Vector3(0, 1, 0).cross(direction).normalize();
-    const up = direction.clone().cross(right);
-
-    const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    let halfHeight = 0;
-    let distance = 0;
-    for (let i = 0; i < 8; i++) {
-      const corner = new THREE.Vector3(
-        i & 1 ? box.max.x : box.min.x,
-        i & 2 ? box.max.y : box.min.y,
-        i & 4 ? box.max.z : box.min.z,
-      ).sub(center);
-      const extent = Math.max(Math.abs(corner.dot(up)), Math.abs(corner.dot(right)) / aspect) * 1.08;
-      halfHeight = Math.max(halfHeight, extent);
-      distance = Math.max(distance, corner.dot(direction) + extent / tan);
-    }
-
-    const camera = this.camera;
-    camera.zoom = 1;
-    if (camera instanceof THREE.PerspectiveCamera) {
-      camera.aspect = aspect;
-    } else {
-      camera.top = halfHeight;
-      camera.bottom = -halfHeight;
-      camera.right = halfHeight * aspect;
-      camera.left = -camera.right;
-      distance = size * 2;
-    }
-    camera.near = distance / 100;
-    camera.far = distance * 20;
-    camera.position.copy(center).addScaledVector(direction, distance);
-    camera.updateProjectionMatrix();
+    const { camera, controls } = this;
+    const { target, standard } = applyView(camera, this.view, this.box, width / height);
+    const center = this.box.getCenter(new THREE.Vector3());
+    const size = this.box.getSize(new THREE.Vector3()).length();
 
     // 主光从上方偏前打来，阴影范围跟随模型大小
     this.key.target.position.copy(center);
@@ -124,8 +95,16 @@ export class Stage {
 
     this.renderer.setPixelRatio(window.devicePixelRatio);
     this.renderer.setSize(width, height, false);
-    this.controls.target.copy(center);
-    this.controls.update();
+    controls.target.copy(target);
+    const perspective = camera instanceof THREE.PerspectiveCamera;
+    [controls.minDistance, controls.maxDistance] = perspective
+      ? [standard * RANGES.distance[0], standard * RANGES.distance[1]]
+      : [0, Infinity];
+    // OrbitControls 平移时没有计入透视镜头的放大倍数
+    controls.panSpeed = perspective ? 1 / camera.zoom : 1;
+    this.framing = true;
+    controls.update();
+    this.framing = false;
     this.render();
   }
 
@@ -154,12 +133,6 @@ export class Stage {
       renderer.setSize(width, height, false);
       this.render();
     }
-  }
-
-  private syncView() {
-    if (!this.view) return;
-    this.view.azimuth = THREE.MathUtils.radToDeg(this.controls.getAzimuthalAngle());
-    this.view.elevation = 90 - THREE.MathUtils.radToDeg(this.controls.getPolarAngle());
   }
 }
 

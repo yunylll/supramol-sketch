@@ -15,7 +15,7 @@ test('改过的颜色和选项保存后重新打开不变', () => {
   figure.cop.plate = 'hexagon';
   figure.rotaxane.chirality = 'alternate';
   figure.rotaxane.cutLine = true;
-  figure.view = { projection: 'perspective', azimuth: 12.5, elevation: -30 };
+  figure.view = { projection: 'perspective', azimuth: 12.5, elevation: -30, zoom: 1.7, distance: 0.6, panX: 1, panY: -2, panZ: 0.5 };
   expect(reopen(figure)).toEqual(figure);
 });
 

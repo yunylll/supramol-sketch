@@ -67,6 +67,8 @@ const zh = {
   projection: '投影',
   orthographic: '平行投影',
   perspective: '透视',
+  azimuth: '水平角度',
+  elevation: '俯仰角度',
   fit: '居中并适应画面',
 
   file: '导出与保存',
@@ -156,6 +158,8 @@ const en: Messages = {
   projection: 'Projection',
   orthographic: 'Orthographic',
   perspective: 'Perspective',
+  azimuth: 'Horizontal angle',
+  elevation: 'Vertical angle',
   fit: 'Center and fit to view',
 
   file: 'Export and save',
@@ -242,6 +246,8 @@ const ja: Messages = {
   projection: '投影',
   orthographic: '平行投影',
   perspective: '透視投影',
+  azimuth: '水平角度',
+  elevation: '上下角度',
   fit: '中央に合わせて表示',
 
   file: '書き出しと保存',

@@ -46,6 +46,14 @@ export interface ViewParams {
   projection: 'orthographic' | 'perspective';
   azimuth: number;
   elevation: number;
+  /** 图形的大小，1 为刚好适应画面 */
+  zoom: number;
+  /** 透视相机的远近，1 为标准距离；越近，近大远小越明显 */
+  distance: number;
+  /** 画面中心相对模型中心的位移 */
+  panX: number;
+  panY: number;
+  panZ: number;
 }
 
 export interface Figure {
@@ -81,6 +89,11 @@ export const RANGES: Record<string, [number, number, number]> = {
   shadow: [0, 1, 0.01],
   azimuth: [-180, 180, 0.1],
   elevation: [-90, 90, 0.1],
+  zoom: [0.05, 20, 0.01],
+  distance: [0.1, 5, 0.01],
+  panX: [-100, 100, 0.01],
+  panY: [-100, 100, 0.01],
+  panZ: [-100, 100, 0.01],
 };
 
 const CHOICES: Record<string, readonly string[]> = {
@@ -132,10 +145,10 @@ const DEFAULTS: Figure = {
     node: '#5a2aa0',
     aldehyde: '#c24a48',
   },
-  view: { projection: 'orthographic', azimuth: -18, elevation: 0 },
+  view: { projection: 'orthographic', azimuth: -18, elevation: 0, zoom: 1, distance: 1, panX: 0, panY: 0, panZ: 0 },
 };
 
-const COP_VIEW: ViewParams = { projection: 'perspective', azimuth: 5, elevation: 14 };
+const COP_VIEW: Partial<ViewParams> = { projection: 'perspective', azimuth: 5, elevation: 14 };
 
 type Overrides = {
   [K in keyof Figure]?: Figure[K] extends object ? Partial<Figure[K]> : Figure[K];
