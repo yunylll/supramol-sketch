@@ -1,8 +1,8 @@
 import GUI from 'lil-gui';
 import { language, LANGUAGES, setLanguage, t, type Language } from './i18n';
-import { figureFrom, isPreset, PRESETS, RANGES, type Figure, type PresetName } from './params';
+import { figureFrom, isPreset, parseFigure, PRESETS, RANGES, type Figure, type PresetName } from './params';
 import { Stage } from './stage';
-import { buildFigure } from './templates';
+import { buildFigure, helicity } from './templates';
 
 const stage = new Stage(document.querySelector<HTMLCanvasElement>('#canvas')!);
 const statusLine = document.querySelector<HTMLElement>('#status')!;
@@ -41,7 +41,8 @@ function describe() {
     else if (p.stopperRadius <= p.ringInner) warning = t.warnStopper;
   } else {
     const p = figure.cop;
-    text = t.copStatus(t.copNames[p.linker], p.sides);
+    const hand = helicity(p);
+    text = t.copStatus(t.copNames[p.linker], p.sides, hand && t.helix[hand]);
     if (p.linker === 'rigid' && p.plateLength > p.cavityLength - 0.8) warning = t.warnPlate;
   }
   statusLine.textContent = warning || text;
@@ -59,10 +60,17 @@ function buildGui() {
       buildGui();
       describe();
     });
-  gui
+  const preset = gui
     .add(output, 'preset', { [t.custom]: '', ...Object.fromEntries(Object.entries(t.presets).map(([k, v]) => [v, k])) })
     .name(t.preset)
     .onChange((key: string) => isPreset(key) && loadPreset(key));
+  // 改过参数就不再是原来的预设；菜单回到“自定义”后，也能重新选它来还原
+  const parameters: object[] = [figure.rotaxane, figure.cop, figure.style, figure.view];
+  gui.onChange(({ object }) => {
+    if (!parameters.includes(object)) return;
+    output.preset = '';
+    preset.updateDisplay();
+  });
 
   const slider = <T extends object>(folder: GUI, target: T, key: keyof T & string, name: string) =>
     folder.add(target, key, ...RANGES[key]).name(name).onChange(rebuild);
@@ -159,14 +167,14 @@ function openJson() {
   input.onchange = async () => {
     const file = input.files?.[0];
     if (!file) return;
-    let data: unknown;
+    let opened: Figure | null = null;
     try {
-      data = JSON.parse(await file.text());
+      opened = parseFigure(JSON.parse(await file.text()));
     } catch {
-      report(t.openFailed);
-      return;
+      // 不是 JSON，和内容不对的文件一样提示
     }
-    load(figureFrom(data));
+    if (opened) load(opened);
+    else report(t.openFailed);
   };
   input.click();
 }

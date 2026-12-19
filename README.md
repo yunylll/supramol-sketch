@@ -24,6 +24,7 @@ pnpm install
 pnpm dev      # start the dev server and open the URL shown in the terminal
 pnpm build    # type-check and build to dist/
 pnpm preview  # preview the built dist/ locally
+pnpm test     # run the tests
 ```
 
 ## Features
@@ -80,7 +81,7 @@ To add a new structure: define its parameters (and ranges, defaults, presets) in
 
 - This is an early prototype.
 - Figures are schematic and do not correspond to real molecular dimensions or proportions.
-- The sign of the twist angle does not currently correspond to P/M stereochemical nomenclature; check it yourself before labelling chirality.
+- In COPs, a positive twist angle draws the linkers as a left-handed helix (M) and a negative one as a right-handed helix (P). This describes only the drawn shape; check it against the stereochemical descriptor of your molecule before labelling chirality.
 
 ## License
 

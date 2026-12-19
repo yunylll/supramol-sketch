@@ -178,3 +178,9 @@ function merge<T extends object>(base: T, source: unknown): T {
 }
 
 export const figureFrom = (source: unknown): Figure => merge(DEFAULTS, source);
+
+/** 读取用户打开的存档；不是本工具保存的参数时返回 null，避免悄悄换成默认图。 */
+export function parseFigure(data: unknown): Figure | null {
+  const template = typeof data === 'object' && data !== null && 'template' in data ? data.template : undefined;
+  return typeof template === 'string' && CHOICES.template.includes(template) ? figureFrom(data) : null;
+}

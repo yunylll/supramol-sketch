@@ -1,6 +1,6 @@
 // 模板：把参数变成由零件组成的模型。
 import * as THREE from 'three';
-import type { Figure } from './params';
+import type { CopParams, Figure } from './params';
 import { ballGeometry, plateGeometry, ringGeometry, rodGeometry, tubeGeometry } from './parts';
 
 export function buildFigure(figure: Figure): THREE.Group {
@@ -66,6 +66,12 @@ function dashedCircle(radius: number) {
   return group;
 }
 
+/** 连接臂绕轴的螺旋方向：左手为 M，右手为 P。没有扭转或上下未连接时返回 null。 */
+export function helicity({ linker, twist }: CopParams): 'M' | 'P' | null {
+  if (linker === 'precursor' || twist === 0) return null;
+  return twist > 0 ? 'M' : 'P';
+}
+
 /** COP：上下两个棱柱环，每条边的中点伸出一根连接臂。轴沿 y。 */
 function buildCop({ cop: p, style }: Figure) {
   const group = new THREE.Group();
@@ -103,7 +109,7 @@ function buildCop({ cop: p, style }: Figure) {
     const angle = Math.PI / 2 + ((k + 0.5) * 2 * Math.PI) / p.sides;
     const at = (t: number, y: number) => onCylinder(radius, angle + twist * (t - 0.5), y);
     const outward = onCylinder(1, angle, 0);
-    const sideways = new THREE.Vector3(-outward.z, 0, outward.x);
+    const sideways = tangent(outward);
     const bottom = at(0, -half - sink);
     const top = at(1, half + sink);
     const ends = [
@@ -126,9 +132,11 @@ function buildCop({ cop: p, style }: Figure) {
     } else if (p.linker === 'precursor') {
       const reach = Math.min(0.75, half * 0.45);
       for (const { from, side } of ends) {
-        const end = from.clone().addScaledVector(outward, p.waviness);
+        // 两环各自转过半个扭转角，臂要沿所在那条边的朝向外弯
+        const facing = new THREE.Vector3(from.x, 0, from.z).normalize();
+        const end = from.clone().addScaledVector(facing, p.waviness);
         end.y += side * (reach + sink);
-        addTube(arm(from, end, new THREE.Vector3(0, side, 0), sideways, side * p.waviness));
+        addTube(arm(from, end, new THREE.Vector3(0, side, 0), tangent(facing), side * p.waviness));
         addNode(end);
       }
     } else {
@@ -157,6 +165,9 @@ function buildCop({ cop: p, style }: Figure) {
 
 const onCylinder = (radius: number, angle: number, y: number) =>
   new THREE.Vector3(radius * Math.cos(angle), y, radius * Math.sin(angle));
+
+/** 水平面内与径向垂直的方向。 */
+const tangent = (radial: THREE.Vector3) => new THREE.Vector3(-radial.z, 0, radial.x);
 
 /** S 形弯臂：从 from 垂直于环面出发，沿 direction 方向到达 to。 */
 function arm(from: THREE.Vector3, to: THREE.Vector3, direction: THREE.Vector3, sideways: THREE.Vector3, bend: number) {

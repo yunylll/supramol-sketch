@@ -21,8 +21,8 @@ const zh = {
   allP: '全部 P',
   alternate: 'M/P 交替',
   ringLength: '长度',
-  ringOuter: '外径',
-  ringInner: '内径',
+  ringOuter: '外半径',
+  ringInner: '内半径',
   gap: '间距',
   cutLine: '剪切虚线',
   axleAndStoppers: '轴与封端',
@@ -77,13 +77,15 @@ const zh = {
 
   rotaxaneName: (n: number) => `[${n}]轮烷`,
   copNames: { rigid: '刚性 COP', flexible: '柔性 COP', precursor: '醛基大环前体' },
-  copStatus: (name: string, sides: number) => `${name}，${sides} 重对称`,
-  warnRingInner: '环内径过大，已按最薄的环壁绘制',
+  helix: { M: '左手螺旋（M）', P: '右手螺旋（P）' },
+  copStatus: (name: string, sides: number, helix: string | null) =>
+    `${name}，${sides} 重对称${helix ? `，连接臂为${helix}` : ''}`,
+  warnRingInner: '环的内半径过大，已按最薄的环壁绘制',
   warnAxle: '轴比环的内孔粗，穿不过去',
   warnStopper: '封端球比环的内孔小，环会滑脱',
   warnPlate: '两环距离太短，连接片已自动缩短',
   exportFailed: '导出失败：画面里没有内容，或图片超出了显卡的限制',
-  openFailed: '打开失败：这不是有效的 JSON 文件',
+  openFailed: '打开失败：这不是 supramol-sketch 保存的参数文件',
 };
 
 type Messages = typeof zh;
@@ -164,13 +166,14 @@ const en: Messages = {
 
   rotaxaneName: (n) => `[${n}]Rotaxane`,
   copNames: { rigid: 'Rigid COP', flexible: 'Flexible COP', precursor: 'Aldehyde macrocycle precursor' },
-  copStatus: (name, sides) => `${name}, ${sides}-fold symmetry`,
+  helix: { M: 'left-handed (M)', P: 'right-handed (P)' },
+  copStatus: (name, sides, helix) => `${name}, ${sides}-fold symmetry${helix ? `, ${helix} linker helix` : ''}`,
   warnRingInner: 'Inner radius too large; drawn with the thinnest possible wall',
   warnAxle: 'The axle is too thick to pass through the rings',
   warnStopper: 'The stoppers are smaller than the ring openings; the rings would slip off',
   warnPlate: 'The rings are too close together; the plates were shortened',
   exportFailed: 'Export failed: the view is empty, or the image exceeds the limits of your graphics card',
-  openFailed: 'Could not open the file: it is not valid JSON',
+  openFailed: 'Could not open the file: it was not saved by supramol-sketch',
 };
 
 const ja: Messages = {
@@ -249,13 +252,14 @@ const ja: Messages = {
 
   rotaxaneName: (n) => `[${n}]ロタキサン`,
   copNames: { rigid: '剛直型 COP', flexible: '柔軟型 COP', precursor: 'アルデヒド大環状前駆体' },
-  copStatus: (name, sides) => `${name}、${sides} 回対称`,
+  helix: { M: '左巻き（M）', P: '右巻き（P）' },
+  copStatus: (name, sides, helix) => `${name}、${sides} 回対称${helix ? `、リンカーは${helix}` : ''}`,
   warnRingInner: '内半径が大きすぎるため、最も薄い壁で描画しています',
   warnAxle: '軸が環の内孔より太く、通りません',
   warnStopper: 'ストッパーが環の内孔より小さく、環が抜け落ちます',
   warnPlate: 'リング間距離が短いため、プレートを自動で短くしました',
   exportFailed: '書き出しに失敗しました：画面に何も表示されていないか、画像がグラフィックスの上限を超えています',
-  openFailed: 'ファイルを開けません：有効な JSON ではありません',
+  openFailed: 'ファイルを開けません：supramol-sketch で保存したファイルではありません',
 };
 
 const MESSAGES = { en, zh, ja };
