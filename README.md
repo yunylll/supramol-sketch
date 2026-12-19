@@ -1,5 +1,7 @@
 # supramol-sketch
 
+![A [5]rotaxane drawn with supramol-sketch](docs/images/hero.png)
+
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
 Draw 3D cartoon schematics of supramolecular structures (rotaxanes and covalent organic pillars, COPs) in the browser by adjusting parameters, without needing Blender.
@@ -37,17 +39,19 @@ Drag with the left mouse button to rotate, scroll to zoom, and drag with the rig
 
 Append `#<preset-name>` (for example `#cop-rigid`) to the URL to open a preset directly. If no hash or an unrecognized hash is provided, `#rotaxane-3` loads by default. All presets are defined in `PRESETS` in `src/params.ts`.
 
-| Hash | Description |
-|---|---|
-| `#rotaxane-3` | `[3]`rotaxane with homochiral MM macrocycles (default) |
-| `#rotaxane-2` | `[2]`rotaxane with an elongated double ring and a dashed cut line |
-| `#rotaxane-mixed` | `[3]`rotaxane with alternating M/P macrocycles |
-| `#cop-rigid` | Rigid COP (5-sided pillar rings, rectangular linker plates) |
-| `#cop-flexible` | Flexible COP (5-sided pillar rings, wavy linkers) |
-| `#cop-hexagon` | Rigid COP (5-sided pillar rings, hexagonal linker plates, 24° twist) |
-| `#cop-precursor` | COP precursor (two unconnected 5-sided pillar rings with aldehyde-tipped arms) |
+| Hash | Description | Image |
+|---|---|:---:|
+| `#rotaxane-3` | `[3]`rotaxane with homochiral MM macrocycles (default) | <img src="docs/images/rotaxane-3.png" width="240" alt="rotaxane-3"> |
+| `#rotaxane-2` | `[2]`rotaxane with an elongated double ring and a dashed cut line | <img src="docs/images/rotaxane-2.png" width="240" alt="rotaxane-2"> |
+| `#rotaxane-mixed` | `[3]`rotaxane with alternating M/P macrocycles | <img src="docs/images/rotaxane-mixed.png" width="240" alt="rotaxane-mixed"> |
+| `#cop-rigid` | Rigid COP (5-sided pillar rings, rectangular linker plates) | <img src="docs/images/cop-rigid.png" height="150" alt="cop-rigid"> |
+| `#cop-flexible` | Flexible COP (5-sided pillar rings, wavy linkers) | <img src="docs/images/cop-flexible.png" height="150" alt="cop-flexible"> |
+| `#cop-hexagon` | Rigid COP (5-sided pillar rings, hexagonal linker plates, 24° twist) | <img src="docs/images/cop-hexagon.png" height="150" alt="cop-hexagon"> |
+| `#cop-precursor` | COP precursor (two unconnected 5-sided pillar rings with aldehyde-tipped arms) | <img src="docs/images/cop-precursor.png" height="150" alt="cop-precursor"> |
 
 ## Interface
+
+![The app with the cop-hexagon preset open and the parameter panel on the right](docs/images/app-en.png)
 
 The interface is available in English, Simplified Chinese and Japanese. It follows your browser's language on the first visit; use the `Language` menu at the top of the panel to switch, and your choice is remembered. To link to a specific language, add `?lang=en`, `?lang=zh` or `?lang=ja` to the URL, before any preset name (for example `?lang=en#cop-rigid`).
 
@@ -61,6 +65,7 @@ The interface is available in English, Simplified Chinese and Japanese. It follo
 | `src/stage.ts` | Lighting, camera, interaction, and PNG export |
 | `src/i18n.ts` | Interface text in the three languages |
 | `src/main.ts` | Parameter panel, status display, and file save/load |
+| `docs/promo.html` | Layout of the banner, posters and thumbnails in `docs/images/`, drawn with the code in `src/` |
 
 To add a new structure: define its parameters (and ranges, defaults, presets) in `src/params.ts`, write an assembly function in `src/templates.ts`, add the corresponding controls and status display in `src/main.ts`, and put their text in all three languages in `src/i18n.ts`.
 

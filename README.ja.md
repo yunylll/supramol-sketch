@@ -1,5 +1,7 @@
 # supramol-sketch
 
+![supramol-sketch で描いた [5]ロタキサン](docs/images/hero.png)
+
 [English](README.md) | [简体中文](README.zh-CN.md) | 日本語
 
 ブラウザ上でパラメーターを調整するだけで、超分子の 3D カートゥーン模式図（ロタキサン、共有結合性有機ピラー［covalent organic pillar, COP］）を作成できるツールです。Blender の操作は必要ありません。
@@ -37,17 +39,19 @@ pnpm preview  # dist/ のビルド結果をローカルでプレビュー
 
 URL の末尾に `#<プリセット名>`（例：`#cop-rigid`）を付けると、対応する図を直接開けます。ハッシュがない場合や未定義の名前が指定された場合は、デフォルトで `#rotaxane-3` が読み込まれます。プリセットは `src/params.ts` の `PRESETS` に定義されています。
 
-| ハッシュ | 描画される構造 |
-|---|---|
-| `#rotaxane-3` | ホモキラル MM の大環状分子をもつ `[3]`ロタキサン（デフォルト） |
-| `#rotaxane-2` | 切断破線付きの長い連結リングをもつ `[2]`ロタキサン |
-| `#rotaxane-mixed` | M/P 交互の大環状分子をもつ `[3]`ロタキサン |
-| `#cop-rigid` | 剛直型 COP（五角柱リング、長方形リンカープレート） |
-| `#cop-flexible` | 柔軟型 COP（五角柱リング、波打つリンカー） |
-| `#cop-hexagon` | 剛直型 COP（五角柱リング、六角形リンカープレート、24° ねじれ） |
-| `#cop-precursor` | COP 前駆体（アルデヒド末端リンカーをもつ未連結の五角柱リング 2 つ） |
+| ハッシュ | 描画される構造 | 図 |
+|---|---|:---:|
+| `#rotaxane-3` | ホモキラル MM の大環状分子をもつ `[3]`ロタキサン（デフォルト） | <img src="docs/images/rotaxane-3.png" width="240" alt="rotaxane-3"> |
+| `#rotaxane-2` | 切断破線付きの長い連結リングをもつ `[2]`ロタキサン | <img src="docs/images/rotaxane-2.png" width="240" alt="rotaxane-2"> |
+| `#rotaxane-mixed` | M/P 交互の大環状分子をもつ `[3]`ロタキサン | <img src="docs/images/rotaxane-mixed.png" width="240" alt="rotaxane-mixed"> |
+| `#cop-rigid` | 剛直型 COP（五角柱リング、長方形リンカープレート） | <img src="docs/images/cop-rigid.png" height="150" alt="cop-rigid"> |
+| `#cop-flexible` | 柔軟型 COP（五角柱リング、波打つリンカー） | <img src="docs/images/cop-flexible.png" height="150" alt="cop-flexible"> |
+| `#cop-hexagon` | 剛直型 COP（五角柱リング、六角形リンカープレート、24° ねじれ） | <img src="docs/images/cop-hexagon.png" height="150" alt="cop-hexagon"> |
+| `#cop-precursor` | COP 前駆体（アルデヒド末端リンカーをもつ未連結の五角柱リング 2 つ） | <img src="docs/images/cop-precursor.png" height="150" alt="cop-precursor"> |
 
 ## インターフェース
+
+![アプリの画面。左に cop-hexagon プリセットの図、右にパラメーターパネル](docs/images/app-ja.png)
 
 UI は英語、簡体字中国語、日本語に対応しています。初回はブラウザの言語に従い、パネル上部の `Language` メニューで切り替えられます。選択した言語は次回以降も保持されます。特定の言語で開くリンクを共有する場合は、URL のプリセット名の前に `?lang=en`、`?lang=zh`、`?lang=ja` のいずれかを付けてください（例：`?lang=ja#cop-rigid`）。
 
@@ -61,6 +65,7 @@ UI は英語、簡体字中国語、日本語に対応しています。初回�
 | `src/stage.ts` | 照明、カメラ、操作、PNG 書き出し |
 | `src/i18n.ts` | 3 言語の UI テキスト |
 | `src/main.ts` | パラメーターパネル、ステータス表示、ファイル入出力 |
+| `docs/promo.html` | `src/` のコードで `docs/images/` のバナー、ポスター、サムネイルを生成するページ |
 
 新しい構造を追加する場合は、`src/params.ts` にパラメーター（および範囲・デフォルト値・プリセット）を追加し、`src/templates.ts` に組み立て関数を実装したうえで、`src/main.ts` に対応するパネルとステータス表示を追加し、UI テキストを `src/i18n.ts` に 3 言語分記述します。
 

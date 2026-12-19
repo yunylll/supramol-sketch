@@ -1,0 +1,163 @@
+<!doctype html>
+<!--
+  宣传图的排版页，图形由 src/ 里的代码实时渲染，不会进入正式打包。
+  用法：pnpm dev，然后打开
+    /docs/promo.html?card=hero               2400 × 1080
+    /docs/promo.html?card=social             1280 × 640
+    /docs/promo.html?card=poster&lang=zh     1536 × 2048（lang 可为 en、zh、ja）
+    /docs/promo.html?card=presets            各预设的缩略图
+  把浏览器窗口设成对应尺寸后截图。
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>promo</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        --ink: #2b1152;
+        --ground: #cfd0f1;
+        position: relative;
+        overflow: hidden;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: "Noto Sans SC", sans-serif;
+      }
+      :lang(ja) body { font-family: "Noto Sans JP", sans-serif; }
+      #stage { position: fixed; left: -3000px; top: 0; width: 1600px; height: 1200px; }
+      #stage canvas { position: absolute; inset: 0; }
+      img, h1, p, ol { position: absolute; }
+      h1 { font-weight: 900; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
+
+      .hero { width: 2400px; height: 1080px; }
+      .hero h1 { left: 96px; top: 70px; font-size: 270px; }
+      .hero .main { left: 70px; top: 436px; width: 2260px; transform: rotate(-3deg); }
+
+      .social { width: 1280px; height: 640px; }
+      .social h1 { left: 56px; top: 44px; font-size: 118px; }
+      .social .lead { left: 60px; top: 190px; width: 620px; font-size: 34px; line-height: 1.35; font-weight: 500; }
+      .social .main { left: 40px; bottom: 60px; width: 800px; transform: rotate(-5deg); }
+      .social .side { right: 64px; bottom: 40px; height: 408px; }
+
+      .poster { width: 1536px; height: 2048px; }
+      .poster h1 { left: 92px; top: 96px; font-size: 164px; line-height: 1.14; white-space: pre; }
+      .poster:lang(en) h1 { top: 112px; font-size: 132px; }
+      .poster .lead { left: 98px; top: 530px; font-size: 40px; line-height: 1.55; font-weight: 500; white-space: pre; }
+      .poster .main { right: 90px; top: 540px; height: 880px; }
+      .poster .second { left: 70px; top: 1010px; width: 800px; transform: rotate(-12deg); }
+      .poster ol {
+        left: 0; right: 0; bottom: 0; height: 560px; padding: 120px 92px 0; list-style: none;
+        display: flex; justify-content: space-between; background: var(--ink); color: #fff;
+      }
+      .poster li { width: 200px; text-align: center; font-size: 36px; font-weight: 700; }
+      .poster li img { position: static; display: block; height: 236px; margin: 0 auto 14px; }
+      .poster .note { left: 98px; bottom: 478px; color: #fff; font-size: 34px; font-weight: 500; }
+      .poster .url { left: 98px; bottom: 52px; color: #fff; font-size: 40px; font-weight: 700; }
+      .poster .license { right: 98px; bottom: 54px; color: #fff; font-size: 32px; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><canvas></canvas></div>
+    <script type="module">
+      import { figureFrom, PRESETS } from '/src/params.ts';
+      import { Stage } from '/src/stage.ts';
+      import { buildFigure } from '/src/templates.ts';
+
+      const query = new URLSearchParams(location.search);
+      const card = query.get('card') ?? 'hero';
+      const lang = query.get('lang') ?? 'en';
+      const URL_TEXT = 'yunylll.github.io/supramol-sketch';
+      const TEXT = {
+        en: {
+          title: 'Draw supramolecular\nfigures with sliders',
+          lead: 'Rotaxanes and covalent organic pillars\nin your browser, exported as\ntransparent PNG.',
+          note: 'Only one parameter changes here: the number of sides.',
+          license: 'Open source, MIT',
+        },
+        zh: {
+          title: '超分子示意图\n拖动滑块就能画',
+          lead: '在浏览器里画轮烷和共价有机柱，\n导出透明背景 PNG。',
+          note: '下面这排图只改了一个参数：边数',
+          license: 'MIT 许可开源',
+        },
+        ja: {
+          title: '超分子の模式図を\nスライダーで描く',
+          lead: 'ロタキサンや共有結合性有機ピラーを\nブラウザで描き、透過 PNG で\n書き出せます。',
+          note: '下の図で変えたパラメーターは「辺の数」だけです',
+          license: 'MIT ライセンス',
+        },
+      }[lang];
+
+      const stage = new Stage(document.querySelector('#stage canvas'));
+      async function draw(overrides, longSide) {
+        const figure = figureFrom(overrides);
+        stage.setView(figure.view);
+        stage.setShadow(figure.style.shadow);
+        stage.setModel(buildFigure(figure));
+        stage.frame();
+        const blob = await stage.exportPng(longSide);
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(blob);
+        });
+      }
+      function add(tag, className, content, parent = document.body) {
+        const element = document.createElement(tag);
+        element.className = className;
+        if (tag === 'img') element.src = content;
+        else element.textContent = content;
+        parent.append(element);
+        return element;
+      }
+
+      const threaded = {
+        template: 'rotaxane',
+        rotaxane: { ringCount: 4, chirality: 'alternate', ringLength: 1.2, gap: 0.75, axleMargin: 0.45 },
+        style: { ringM: '#f27f7f', ringP: '#6a45b5', axle: '#f6f6fb', stopper: '#3a2166' },
+        view: { azimuth: -24, elevation: 10 },
+      };
+      const pillar = (cop = {}, elevation = 16) => ({
+        template: 'cop',
+        cop: { twist: 24, ...cop },
+        style: { pillar: '#f4f4fa', linker: '#f27f7f', node: '#5a2aa0' },
+        view: { projection: 'perspective', azimuth: 5, elevation },
+      });
+
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      document.body.className = card;
+      if (card === 'hero') {
+        add('img', 'main', await draw(threaded, 3000));
+        add('h1', '', 'supramol-sketch');
+      } else if (card === 'social') {
+        add('img', 'main', await draw({ ...threaded, rotaxane: { ...threaded.rotaxane, ringCount: 3 } }, 1600));
+        add('img', 'side', await draw(pillar(), 1200));
+        add('h1', '', 'supramol-sketch');
+        add('p', 'lead', 'Draw rotaxanes and covalent organic pillars in the browser');
+      } else if (card === 'poster') {
+        add('img', 'second', await draw({ ...threaded, rotaxane: { ...threaded.rotaxane, ringCount: 2 } }, 1600));
+        add('img', 'main', await draw(pillar({ sides: 6 }), 2000));
+        add('h1', '', TEXT.title);
+        add('p', 'lead', TEXT.lead);
+        const list = add('ol', '', '');
+        for (const sides of [3, 4, 5, 6, 7, 8]) {
+          const item = add('li', '', '', list);
+          add('img', '', await draw(pillar({ sides }), 600), item);
+          item.append(String(sides));
+        }
+        add('p', 'note', TEXT.note);
+        add('p', 'url', URL_TEXT);
+        add('p', 'license', TEXT.license);
+      } else {
+        window.images = {};
+        for (const [name, set] of Object.entries(PRESETS)) {
+          window.images[name] = await draw(set, 640);
+          add('img', '', window.images[name]).style.cssText = 'position:static;height:240px;margin:20px';
+        }
+      }
+      await document.fonts.ready;
+      await Promise.all([...document.images].map((image) => image.decode()));
+      document.body.dataset.ready = 'true';
+    </script>
+  </body>
+</html>
