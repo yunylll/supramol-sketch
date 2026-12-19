@@ -4,6 +4,8 @@
 
 在浏览器里绘制超分子 3D 卡通示意图（轮烷、共价有机柱 COP），调参数即可出图，不需要会 Blender。
 
+**在线试用**：<https://yunylll.github.io/supramol-sketch/>
+
 > 早期原型。
 
 ## 运行

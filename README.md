@@ -4,6 +4,8 @@ English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
 Draw 3D cartoon schematics of supramolecular structures (rotaxanes and covalent organic pillars, COPs) in the browser by adjusting parameters, without needing Blender.
 
+**Try it online**: <https://yunylll.github.io/supramol-sketch/> (interface in Chinese)
+
 > Early prototype.
 
 ## Getting Started

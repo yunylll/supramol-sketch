@@ -4,6 +4,8 @@
 
 ブラウザ上でパラメーターを調整するだけで、超分子の 3D カートゥーン模式図（ロタキサン、共有結合性有機ピラー［covalent organic pillar, COP］）を作成できるツールです。Blender の操作は必要ありません。
 
+**オンラインで試す**：<https://yunylll.github.io/supramol-sketch/>（UI は中国語）
+
 > 初期プロトタイプです。
 
 ## セットアップと実行
